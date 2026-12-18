@@ -35,6 +35,10 @@ class BankAccount {
             throw new IllegalArgumentException("Deposit amount cannot be Integer.MAX_VALUE");
         }
 
+        if(Math.addExact(this.balance, amount) < 0) {
+            throw new IllegalArgumentException("Deposit amount exceeds maximum balance limit");
+        }
+
         this.balance += amount;
     }
 
@@ -69,6 +73,7 @@ class BankAccount {
 
 public class BankAccountTest {
     public static void main(String[] args) throws Error {
+        int failedTests = 0;
         try {
             // Arrange
             BankAccount first = new BankAccount("ACC001", 1000);
@@ -83,6 +88,7 @@ public class BankAccountTest {
             }
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
 
@@ -102,6 +108,7 @@ public class BankAccountTest {
             System.out.println("Test case 1 passed: An account is equal to itself.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-02Compare different objects with the same account number
@@ -121,6 +128,7 @@ public class BankAccountTest {
             System.out.println("Test case 2 passed: Different objects with the same account number are equal.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-03Compare different objects with different account numbers
@@ -140,6 +148,7 @@ public class BankAccountTest {
             System.out.println("Test case 3 passed: Different objects with different account numbers are unequal.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-04Compare an account with null
@@ -158,6 +167,7 @@ public class BankAccountTest {
             System.out.println("Test case 4 passed: An account is not equal to null.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-05Compare an account with a String
@@ -177,6 +187,7 @@ public class BankAccountTest {
             System.out.println("Test case 5 passed: An account is not equal to a String.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-06Compare hash codes of equal accounts
@@ -197,6 +208,7 @@ public class BankAccountTest {
             System.out.println("Test case 6 passed: Hash codes of equal accounts are equal.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-07Add two logically equal accounts to a HashSet
@@ -218,6 +230,7 @@ public class BankAccountTest {
             System.out.println("Test case 7 passed: HashSet contains only one instance of logically equal accounts.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-08Change an account's balance after inserting it into a HashSet, then search for it
@@ -231,6 +244,11 @@ public class BankAccountTest {
             first.deposit(500); // Change the balance of the account
 
             // Assert
+            if (first.getBalance() != 1500) {
+                throw new AssertionError("Expected account balance to be 1500");
+            }
+
+            // Assert
             if (!accountSet.contains(first)) {
                 throw new AssertionError("Expected HashSet to contain the modified account");
             }
@@ -238,6 +256,7 @@ public class BankAccountTest {
             System.out.println("Test case 8 passed: HashSet contains the modified account after changing its balance.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-09Create an account with a null identifier
@@ -249,6 +268,7 @@ public class BankAccountTest {
             throw new AssertionError("Expected IllegalArgumentException for null account number");
         } catch (IllegalArgumentException e) {
             System.out.println("Test case 9 passed: Caught expected IllegalArgumentException for null account number.");
+            failedTests++;
         }
 
         // TC-10Create an account with a blank identifier
@@ -260,6 +280,7 @@ public class BankAccountTest {
             throw new AssertionError("Expected IllegalArgumentException for blank account number");
         } catch (IllegalArgumentException e) {
             System.out.println("Test case 10 passed: Caught expected IllegalArgumentException for blank account number.");
+            failedTests++;
         }
 
         // TC-11 test for case-sensitive account identifiers
@@ -279,6 +300,7 @@ public class BankAccountTest {
             System.out.println("Test case 11 passed: Accounts with case-sensitive identifiers are unequal.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
         }
 
         // TC-12 test verifying that two different account identifiers can coexist in a HashSet
@@ -300,6 +322,31 @@ public class BankAccountTest {
             System.out.println("Test case 12 passed: HashSet contains both accounts with different identifiers.");
         } catch (AssertionError e) {
             System.err.println(e.getMessage());
+            failedTests++;
+        }
+
+        // TC-13 test to deposit Maximum Integer value into an account and check for overflow
+        try {
+            // Arrange
+            BankAccount account = new BankAccount("ACC001", Integer.MAX_VALUE - 1);
+            // Act
+            account.deposit(Integer.MAX_VALUE - 1);
+
+            // Assert
+            if (account.getBalance() != Integer.MAX_VALUE) {
+                throw new AssertionError("Expected balance to be Integer.MAX_VALUE");
+            }
+
+            System.out.println("Test case 13 passed: Account balance correctly handles Maximum Integer value.");
+        } catch (AssertionError e) {
+            System.err.println(e.getMessage());
+            failedTests++;
+        }
+
+        if (failedTests > 0) {
+            throw new Error("Some test cases failed. Total failed tests: " + failedTests);
+        } else {
+            System.out.println("All test cases passed successfully.");
         }
     }
 }
