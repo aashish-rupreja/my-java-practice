@@ -27,23 +27,6 @@ public class PaymentService {
     }
 
     public static void main(String[] args) {
-
-        PaymentService ps = new PaymentService(new PaymentRepository() {
-            @Override
-            public void save(String paymentId, int amount) throws SQLException {
-                try {
-                    System.out.println("Payment: "+paymentId+" for amt: "+amount+" saved");
-                    
-                    // simulate SQLException
-                    if(paymentId.equals("XXX") && amount == 102) {
-                        throw new SQLException("Critical SQL error occured");
-                    }
-
-                } catch (SQLException e) {
-                    throw new PaymentPersistenceException("Error occured while saving to DB", e);
-                }
-            }
-        });
         
     }
 }
