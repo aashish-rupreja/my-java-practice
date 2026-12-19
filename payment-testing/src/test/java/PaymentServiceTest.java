@@ -60,15 +60,19 @@ class PaymentServiceTest {
 
     @Test
     void shouldTranslateDatabaseException() throws SQLException {
-        SQLException ex = new SQLException("DB failure occured");
+        SQLException ex = new SQLException();
 
         doThrow(ex)
             .when(mockRepo)
             .save("PID002", 200);
 
-        assertThrows(
+        PaymentPersistenceException pex = assertThrows(
             PaymentPersistenceException.class,
             () -> serv.save("PID002", 200)
         );
+
+        assertSame(ex, pex.getCause());
+
+        verify(mockRepo, times(1)).save("PID002", 200);
     }
 }
