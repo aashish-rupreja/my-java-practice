@@ -22,7 +22,7 @@ public class PaymentService {
         try {
             paymentRepository.save(paymentId, amount);
         } catch (SQLException e) {
-            throw new RuntimeException("Error occured while saving payment", e);
+            throw new PaymentPersistenceException("Error occured while saving payment", e);
         }
     }
 

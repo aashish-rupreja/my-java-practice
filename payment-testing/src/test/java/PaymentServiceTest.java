@@ -15,9 +15,9 @@ class PaymentServiceTest {
     PaymentService serv = new PaymentService(mockRepo);
 
     @Test
-    public void saveOnlyOnceForValidArgs() {
-        mockServ.save("PID001", 500);
-        verify(mockServ).save("PID001", 500);
+    public void saveOnlyOnceForValidArgs() throws SQLException {
+        serv.save("PID001", 500);
+        verify(mockRepo, times(1)).save("PID001", 500);
     }
 
     @Test
@@ -26,6 +26,8 @@ class PaymentServiceTest {
         assertThrows(
                 InvalidPaymentIdException.class,
                 () -> serv.save(null, 500));
+
+        verifyNoInteractions(mockRepo);
     }
 
     @Test
@@ -38,6 +40,8 @@ class PaymentServiceTest {
         assertThrows(
                 InvalidPaymentIdException.class,
                 () -> serv.save(" ", 500));
+
+        verifyNoInteractions(mockRepo);
     }
 
     @Test
@@ -50,7 +54,21 @@ class PaymentServiceTest {
         assertThrows(
                 InvalidAmountException.class,
                 () -> serv.save("PID001", -500));
+
+        verifyNoInteractions(mockRepo);
     }
 
+    @Test
+    void shouldTranslateDatabaseException() throws SQLException {
+        SQLException ex = new SQLException("DB failure occured");
 
+        doThrow(ex)
+            .when(mockRepo)
+            .save("PID002", 200);
+
+        assertThrows(
+            PaymentPersistenceException.class,
+            () -> serv.save("PID002", 200)
+        );
+    }
 }
