@@ -8,8 +8,12 @@ class Account {
     private int balance;
 
     public Account(String accountNumber, int balance) {
+        if(accountNumber == null || accountNumber.isBlank()) {
+            throw new IllegalArgumentException("Account number cannot be empty");
+        }
         this.accountNumber = accountNumber;
-        this.balance = balance;
+
+        updateBalanceIfPositive(balance);
     }
 
     public String getAccountNumber() {
@@ -21,6 +25,13 @@ class Account {
     }
 
     public void setBalance(int balance) {
+        updateBalanceIfPositive(balance);
+    }
+
+    private void updateBalanceIfPositive(int balance) {
+        if (balance < 0) {
+            throw new IllegalArgumentException("Balance must be positive");
+        }
         this.balance = balance;
     }
 
