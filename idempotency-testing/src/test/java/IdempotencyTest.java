@@ -212,10 +212,10 @@ class IdempotencyTest {
         );
         assertNull(db.get("REQ001"));
 
-        PaymentResult res = service.pay("REQ002", 3000);
+        PaymentResult res = service.pay("REQ001", 3000);
         assertEquals(7000, account.getBalance());
         
-        assertSame(res, db.get("REQ002"));
+        assertSame(res, db.get("REQ001"));
     }
 
     @Test
@@ -244,16 +244,11 @@ class IdempotencyTest {
 
         // Act
         // Assert
-        PaymentResult res = service.pay("REQ001", 5000);
+        PaymentResult res1 = service.pay("REQ001", 7000);
+        PaymentResult res2 = service.pay("REQ001", 7000);
+        
 
-        assertThrows(
-            InsufficientFundsException.class,
-            () -> service.pay("REQ002", 7000)
-        );
-
-        assertEquals(5000, account.getBalance());
-
-        assertSame(res, db.get("REQ001"));
-        assertNull(db.get("REQ002"));
+        assertEquals(3000, account.getBalance());
+        assertSame(res1, res2);
     }
 }
