@@ -144,11 +144,14 @@ class IdempotencyTest {
         PaymentsDb db = new PaymentsDb();
         AccountService service = new AccountService(account, db);
 
-        service.pay("REQ001", 2000);
+        PaymentResult pr = service.pay("REQ001", 2000);
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> service.pay("REQ001", 3000));
+        
+        assertEquals(8000, account.getBalance());
+        assertSame(pr, db.get("REQ001"));
     }
 
     @Test
@@ -161,16 +164,16 @@ class IdempotencyTest {
 
         // Act
         service.pay("REQ001", 2000);
-        service.pay("REQ002", 3000);
+        service.pay("REQ002", 2000);
 
         // Assert
-        assertTrue(account.getBalance() == 5000);
+        assertTrue(account.getBalance() == 6000);
 
         PaymentResult result1 = db.get("REQ001");
         assertEquals(2000, result1.amount());
 
         PaymentResult result2 = db.get("REQ002");
-        assertEquals(3000, result2.amount());
+        assertEquals(2000, result2.amount());
     }
 
     @Test
@@ -184,12 +187,73 @@ class IdempotencyTest {
         // Act
         // Assert
         assertThrows(
-                IllegalArgumentException.class,
-                () -> service.pay("", 2000));
+                InsufficientFundsException.class,
+                () -> service.pay("REQ001", 20000));
 
         assertEquals(10000, account.getBalance());
 
         PaymentResult result = db.get("REQ001");
         assertNull(result);
+    }
+
+    @Test
+    void reusePreviouslyRejectedReq() {
+
+        // Arrange
+        Account account = new Account("A001", 10000);
+        PaymentsDb db = new PaymentsDb();
+        AccountService service = new AccountService(account, db);
+
+        // Act
+        // Assert
+        assertThrows(
+            InsufficientFundsException.class,
+            () -> service.pay("REQ001", 30000)
+        );
+        assertNull(db.get("REQ001"));
+
+        PaymentResult res = service.pay("REQ002", 3000);
+        assertEquals(7000, account.getBalance());
+        
+        assertSame(res, db.get("REQ002"));
+    }
+
+    @Test
+    void rejectZeroAmt() {
+
+        // Arrange
+        Account account = new Account("A001", 10000);
+        PaymentsDb db = new PaymentsDb();
+        AccountService service = new AccountService(account, db);
+
+        // Act
+        // Assert
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.pay("REQ001", 0)
+        );
+    }
+
+    @Test
+    void retryWithInsufficientRemainingBalance() {
+        
+        // Arrange
+        Account account = new Account("A001", 10000);
+        PaymentsDb db = new PaymentsDb();
+        AccountService service = new AccountService(account, db);
+
+        // Act
+        // Assert
+        PaymentResult res = service.pay("REQ001", 5000);
+
+        assertThrows(
+            InsufficientFundsException.class,
+            () -> service.pay("REQ002", 7000)
+        );
+
+        assertEquals(5000, account.getBalance());
+
+        assertSame(res, db.get("REQ001"));
+        assertNull(db.get("REQ002"));
     }
 }
