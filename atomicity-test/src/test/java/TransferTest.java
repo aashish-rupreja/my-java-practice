@@ -132,4 +132,39 @@ class TransferTest {
         assertEquals(5000, receiver.getBalance());
         assertEquals(totalBalanceBefore, sender.getBalance() + receiver.getBalance());
     }
+
+    @Test
+    void failInsufficientFundsTransfer() {
+        Account sender = new Account("ACC001", 10000);
+        Account receiver = new Account("ACC002", 5000);
+        int totalBalanceBefore = sender.getBalance() + receiver.getBalance();
+        TransferService service = new TransferService();
+
+        assertThrows(
+                InsufficientFundsException.class,
+                () -> service.transfer(sender, receiver, 15000, false)
+        );
+
+        assertEquals(10000, sender.getBalance());
+        assertEquals(5000, receiver.getBalance());
+        assertEquals(totalBalanceBefore, sender.getBalance() + receiver.getBalance());
+    }
+
+    @Test
+    void failNegativeDebit() {
+        Account sender = new Account("ACC001", 10000);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> sender.debit(-3000)
+        );
+    }
+
+    @Test
+    void failZeroDebit() {
+        Account sender = new Account("ACC001", 10000);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> sender.debit(0)
+        );
+    }
 }

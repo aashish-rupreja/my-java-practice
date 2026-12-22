@@ -25,6 +25,9 @@ class Account {
     }
 
     public void debit(int amount) {
+        if(amount <= 0) {
+            throw new IllegalArgumentException("Debit amount must be positive");
+        }
         if(amount > balance) {
             throw new InsufficientFundsException("Cannot transfer more than available funds");
         }
@@ -35,6 +38,12 @@ class Account {
     public void credit(int amount) {
         if(amount <= 0) {
             throw new IllegalArgumentException("Credit amount must be positive");
+        }
+
+        try {
+            Math.addExact(balance, amount);
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException("Balance overflow");
         }
 
         balance += amount;

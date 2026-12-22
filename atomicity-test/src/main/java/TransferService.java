@@ -25,13 +25,14 @@ class TransferService {
 
         try {
             sender.debit(amount);
-            if (simulateFailure) {
-                throw new RuntimeException("Simulated failure");
-            }
-            receiver.credit(amount);
-        } catch (RuntimeException e) {
-            sender.credit(amount);
+        } catch (Exception e) {
             throw e;
         }
+
+        if(simulateFailure) {
+            throw new RuntimeException("Simulated failure");
+            sender.credit(amount);
+        }
+        receiver.credit(amount);
     }
 }
